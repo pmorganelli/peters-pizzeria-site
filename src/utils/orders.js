@@ -14,11 +14,18 @@ const MAX_QTY_BY_NAME = new Map(MENU_DATA.flatMap((s) => s.items.map((it) => [it
 // stepper that won't grow past its own stale cap still submits an over-cap
 // total, and checkout fails with a confusing generic error instead of the
 // cart just reading correctly on load.
+//
+// Also strips anything menu.js no longer lists. Items are commented out week to
+// week, and a cart saved before an add-on went away kept it on the slice with no
+// chip left to untick — so every attempt to place the order was refused as
+// "an item we did not recognize", with nothing on screen to remove.
 export function clampCartQty(cart) {
   const clamped = {};
   for (const [name, units] of Object.entries(cart)) {
-    if (!Array.isArray(units) || units.length === 0) continue;
-    clamped[name] = units.slice(0, MAX_QTY_BY_NAME.get(name) ?? DEFAULT_MAX_QTY);
+    if (!Array.isArray(units) || units.length === 0 || !MAX_QTY_BY_NAME.has(name)) continue;
+    clamped[name] = units
+      .slice(0, MAX_QTY_BY_NAME.get(name))
+      .map((unit) => (Array.isArray(unit) ? unit.filter((addon) => MAX_QTY_BY_NAME.has(addon)) : []));
   }
   return clamped;
 }

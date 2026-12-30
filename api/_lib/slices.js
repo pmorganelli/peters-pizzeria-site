@@ -1,5 +1,5 @@
-import { Redis } from '@upstash/redis';
 import { hasRedisEnv } from './util.js';
+import { redisClient } from './redis.js';
 
 // Community wall posts ("Post your slice"). Same storage story as store.js:
 // Upstash Redis in production, a per-process Map when no Redis env vars are
@@ -19,12 +19,6 @@ const INDEX_KEY = 'pp:slice-index';
 // expiry at all would be permanent, so the default errs long rather than
 // absent.
 const DEFAULT_QUOTA_TTL_SECONDS = 60 * 60 * 24 * 14;
-
-function redisClient() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return new Redis({ url, token });
-}
 
 const memory = globalThis.__ppSliceStore ?? (globalThis.__ppSliceStore = new Map());
 

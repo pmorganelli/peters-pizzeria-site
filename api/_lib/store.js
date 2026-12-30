@@ -1,5 +1,5 @@
-import { Redis } from '@upstash/redis';
 import { hasRedisEnv } from './util.js';
+import { redisClient } from './redis.js';
 import { DEFAULT_SETTINGS } from './hours.js';
 import { SLICES_PER_BALL, doughSlicesFor, doughStatus, isDoughType } from '../../src/utils/dough.js';
 import { givenQty, orderProgress } from '../../src/utils/orders.js';
@@ -47,12 +47,6 @@ const SLICES_PER_BALL_JSON = JSON.stringify(SLICES_PER_BALL);
 async function legacyCodesPossible(redis) {
   const epoch = Number(await redis.get(CODE_EPOCH_KEY));
   return !epoch || Date.now() - epoch <= ORDER_TTL_MS;
-}
-
-function redisClient() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return new Redis({ url, token });
 }
 
 // Survives module re-evaluation within one warm serverless instance / dev server

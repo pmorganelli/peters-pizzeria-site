@@ -116,3 +116,11 @@ describe('AdminPage — handing over part of an order', () => {
     expect(chips).toEqual([`1× ${A.name}`, `1× ${B.name}`]);
   });
 });
+
+describe('AdminPage — moving an order', () => {
+  it('says so when the move fails, whatever the reason', async () => {
+    await mountBoard([order()], () => ({ status: 500, body: { error: 'Something went wrong on our end.' } }));
+    await userEvent.click(within(screen.getByRole('group', { name: /stage for sam/i })).getByRole('button', { name: 'Oven' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/went wrong/);
+  });
+});

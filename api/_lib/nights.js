@@ -1,5 +1,5 @@
-import { Redis } from '@upstash/redis';
 import { hasRedisEnv } from './util.js';
+import { redisClient } from './redis.js';
 
 // Past-night revenue archives, written once by the admin's "Close for the
 // night" action (api/nights.js). Unlike orders (3-day TTL) and slices (90-day
@@ -8,12 +8,6 @@ import { hasRedisEnv } from './util.js';
 // anyone wants to look back at a month of Saturdays.
 const INDEX_KEY = 'pp:night-index';
 const CLOSE_LOCK_KEY = 'pp:night-close-lock';
-
-function redisClient() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return new Redis({ url, token });
-}
 
 const memory = globalThis.__ppNightStore ?? (globalThis.__ppNightStore = new Map());
 

@@ -192,3 +192,28 @@ describe('Lightbox and history', () => {
     await waitFor(() => expect(document.querySelector('.lb-overlay')).toBeNull());
   });
 });
+
+describe('Back and the address bar', () => {
+  const goTo = (path) => {
+    window.history.replaceState(null, '', path); // what the browser has done by the time popstate fires
+    fireEvent.popState(window);
+  };
+
+  it('puts the address back when a Back is cancelled mid-fade', async () => {
+    visit('/menu');
+    await waitForPage('.menu-page');
+    goTo('/');
+    // Tapped before the fade ends: the menu never leaves the screen.
+    fireEvent.click(document.querySelector('.nav-links .nav-link:nth-child(2)'));
+    expect(document.querySelector('.menu-page')).toBeTruthy();
+    expect(window.location.pathname).toBe('/menu');
+  });
+
+  // Following `#main` fires popstate with the page unchanged.
+  it('leaves an article alone when the skip link is followed', async () => {
+    visit(`/blog/${postSlug(BLOG_POSTS[0])}`);
+    await waitForPage('.article-page');
+    fireEvent.popState(window);
+    expect(document.querySelector('main').style.opacity).toBe('');
+  });
+});

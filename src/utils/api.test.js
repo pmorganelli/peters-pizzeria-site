@@ -88,4 +88,20 @@ describe('api()', () => {
     stubFetch({ status: 200, throwOnJson: true });
     await expect(api('/api/store')).resolves.toEqual({});
   });
+
+  it('gives up on a request that never answers, with a message worth showing', async () => {
+    vi.stubGlobal('fetch', vi.fn((path, { signal }) => new Promise((resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason));
+    })));
+    const err = await api('/api/orders', { timeoutMs: 10 }).catch((e) => e);
+    expect(err.message).toMatch(/could not reach the server/i);
+    expect(err.status).toBeUndefined();
+  }, 1000);
+
+  it('does not pass off a body cut short by the timeout as an empty success', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, status: 200, json: async () => { throw new DOMException('timed out', 'TimeoutError'); },
+    })));
+    await expect(api('/api/orders')).rejects.toThrow(/could not reach the server/i);
+  });
 });
