@@ -16,7 +16,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "@chenglou/pretext": "^0.0.8",
+    "@chenglou/pretext": "^1.0.0",
     "@gsap/react": "^2.1.2",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
