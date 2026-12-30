@@ -4,15 +4,12 @@
 #
 # Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates
 #
-# One thing to know before merging an npm PR here: package.json carries a large
-# `overrides` block pinning transitive packages up out of known-vulnerable
-# ranges (undici, tar, esbuild, path-to-regexp, …). Dependabot does not read or
-# maintain that block — it bumps direct dependencies only. So when it raises a
-# major bump for a package that owns pinned transitives (`vercel` and the
-# `@vercel/*` builders especially), check whether the matching override is now
-# stale: an override pinning a version *below* what the new release ships would
-# silently downgrade it. `npm ls <package>` after checking the branch out shows
-# what actually resolved.
+# One thing to know before merging an npm PR here: package.json's `overrides`
+# block pins a transitive package out of a known-vulnerable range (zod, under
+# @vercel/blob). Dependabot does not read or maintain that block, so after a
+# major bump of the package that owns the pin, check `npm ls zod` and drop the
+# override if it is stale: one pinned *below* what the new release ships would
+# silently downgrade it.
 version: 2
 
 updates:
@@ -84,12 +81,6 @@ updates:
     # Majors outside the pairs above are deliberately ungrouped — each one gets
     # its own PR with its own changelog to read.
     ignore:
-      # `vercel` is the local dev-API/CLI shim, not something the deployed site
-      # imports, and it releases several times a week — a weekly major/minor PR
-      # for it is pure noise. Patches still come through, and `vercel@latest`
-      # is a one-line manual bump whenever it's actually wanted.
-      - dependency-name: vercel
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # Tailwind 4 is a migration, not a bump, and Dependabot can't do it: the
       # PostCSS plugin moved to its own package (`@tailwindcss/postcss`), the
       # `@tailwind base/components/utilities` directives in src/index.css become
