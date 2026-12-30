@@ -20,7 +20,7 @@
     "@gsap/react": "^2.1.2",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.8.2",
+    "@vercel/blob": "^3.0.1",
     "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
@@ -42,7 +42,7 @@
     "react-doctor": "^0.9.23",
     "react-scan": "^0.5.7",
     "tailwindcss": "^3.4.14",
-    "vercel": "^58.9.5",
+    "vercel": "^69.11.1",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
