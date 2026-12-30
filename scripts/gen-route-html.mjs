@@ -21,7 +21,9 @@ function replaceMeta(html, selector, value) {
   const pattern = selector.startsWith('property=')
     ? new RegExp(`(<meta\\s+property="${selector.slice(9)}"\\s+content=")[^"]*("\\s*/?>)`)
     : new RegExp(`(<meta\\s+name="${selector.slice(5)}"\\s+content=")[^"]*("\\s*/?>)`);
-  return html.replace(pattern, `$1${escaped}$2`);
+  // A function, not a `$1…$2` string: a price in the copy ("$1 slices") would
+  // be read as a capture reference and mangle the tag.
+  return html.replace(pattern, (_, open, close) => `${open}${escaped}${close}`);
 }
 
 // index.html preloads the home hero, which is the LCP image on `/` and on
@@ -37,7 +39,7 @@ if (!PRELOAD_TAG.test(shell)) {
 
 for (const { page, article } of routes) {
   const meta = metadataForRoute(page, article);
-  let html = shell.replace(/<title>[^<]*<\/title>/, `<title>${escape(meta.title)}</title>`);
+  let html = shell.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(meta.title)}</title>`);
   html = replaceMeta(html, 'name=description', meta.description);
   html = replaceMeta(html, 'property=og:title', meta.title);
   html = replaceMeta(html, 'property=og:description', meta.description);

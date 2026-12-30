@@ -1,5 +1,5 @@
-import { Redis } from '@upstash/redis';
 import { hasRedisEnv } from './util.js';
+import { redisClient } from './redis.js';
 
 // Takedown requests from the public wall. A customer who sees a photo they
 // want removed — their own face, someone else's kid, a bad shot of the shop —
@@ -16,12 +16,6 @@ import { hasRedisEnv } from './util.js';
 const REPORT_TTL_SECONDS = 60 * 60 * 24 * 90;
 const INDEX_KEY = 'pp:report-index';
 const MAX_LISTED = 200;
-
-function redisClient() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return new Redis({ url, token });
-}
 
 const memory = globalThis.__ppReportStore ?? (globalThis.__ppReportStore = new Map());
 

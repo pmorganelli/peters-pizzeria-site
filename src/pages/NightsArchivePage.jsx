@@ -80,9 +80,20 @@ export function NightsArchivePage({ nav }) {
   };
 
   if (authed === null || (authed && nights === null)) {
+    // A failed first load leaves `nights` null for good, so without the error
+    // branch this page said "Loading…" forever and swallowed the reason.
     return (
       <div className="admin-page">
-        <div className="admin-loading">Loading…</div>
+        {error ? (
+          <div className="admin-body">
+            <div className="order-error admin-store-error" role="alert">{error}</div>
+            <button type="button" className="text-link-btn nights-back" onClick={() => nav('admin')}>
+              <ArrowLeft size={13} /> Back to board
+            </button>
+          </div>
+        ) : (
+          <div className="admin-loading">Loading…</div>
+        )}
       </div>
     );
   }

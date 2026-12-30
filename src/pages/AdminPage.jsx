@@ -469,16 +469,17 @@ export function AdminPage({ nav, onAuthChange }) {
   const advance = async (order, status) => {
     // Optimistic update; the next poll reconciles
     epochRef.current += 1; // a poll from before this tap must not snap the card back
+    setStoreError('');
     setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status } : o)));
     try {
       await api(`/api/orders?id=${encodeURIComponent(order.id)}`, { method: 'PATCH', body: { status } });
       epochRef.current += 1;
     } catch (err) {
       if (err.status === 401) { logout('Session expired — log in again.'); return; }
-      // A refusal has a reason worth reading — another device already
-      // finished this order, or part of it has gone out and it can no longer
-      // be cancelled. Without it the row just snaps back and looks ignored.
-      if (err.status === 409) setStoreError(err.message);
+      // Always say why. A refusal has a reason worth reading (another device
+      // already finished this order), and a dropped connection needs a second
+      // tap — without a message the row just snaps back and looks ignored.
+      setStoreError(err.message || 'Could not move that order — try again.');
       load();
     }
   };
@@ -487,6 +488,10 @@ export function AdminPage({ nav, onAuthChange }) {
     if (window.confirm(`Cancel ${order.name}'s order?`)) advance(order, 'cancelled');
   };
 
+  // (The `list &&` guards below: a 401 on any other request logs the board out
+  // and nulls `orders`, and a reply landing after that would throw inside the
+  // updater and take the page down with it.)
+  //
   // A name or note corrected in the table. Optimistic like advance(), but a
   // refusal is worth saying out loud: the cell snaps back to the old value on
   // the resync, and without a message that just looks like the edit vanished.
@@ -497,7 +502,7 @@ export function AdminPage({ nav, onAuthChange }) {
     try {
       const { order: saved } = await api(`/api/orders?id=${encodeURIComponent(order.id)}`, { method: 'PATCH', body: fields });
       epochRef.current += 1;
-      setOrders((list) => list.map((o) => (o.id === saved.id ? saved : o)));
+      setOrders((list) => list && list.map((o) => (o.id === saved.id ? saved : o)));
     } catch (err) {
       if (err.status === 401) { logout('Session expired — log in again.'); return; }
       setStoreError(err.message || 'Could not save that change — try again.');
@@ -514,7 +519,7 @@ export function AdminPage({ nav, onAuthChange }) {
     try {
       const { order: saved } = await api(`/api/orders?id=${encodeURIComponent(order.id)}`, { method: 'PATCH', body: { items } });
       epochRef.current += 1;
-      setOrders((list) => list.map((o) => (o.id === saved.id ? saved : o)));
+      setOrders((list) => list && list.map((o) => (o.id === saved.id ? saved : o)));
       return {};
     } catch (err) {
       if (err.status === 401) { logout('Session expired — log in again.'); return {}; }

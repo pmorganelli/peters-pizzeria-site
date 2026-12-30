@@ -109,7 +109,8 @@ export default function App() {
   // page we just left — and a tap in that window takes the reverse-fade
   // shortcut, which reveals the new page without navigating anywhere.
   const pageNow = useRef(page);
-  useLayoutEffect(() => { pageNow.current = page; }, [page]);
+  const articleNow = useRef(article);
+  useLayoutEffect(() => { pageNow.current = page; articleNow.current = article; }, [page, article]);
 
   // Is a staff session signed in? Ordering moved behind the admin login, so
   // this decides whether the nav shows Order Now at all and what /order
@@ -251,9 +252,13 @@ export default function App() {
     const swapRequested = riseTransition.current !== null;
     const inFlight = navTimer.current !== null || navRaf.current !== null || swapRequested;
     // Re-tapping the current (or already-pending) page shouldn't replay the
-    // whole unmount/mount cycle — just head back to the top.
-    if (!newArticle && newPage === (inFlight ? pending.current.page : pageNow.current)) {
-      if (!inFlight) window.scrollTo({ top: 0, behavior: 'smooth' });
+    // whole unmount/mount cycle — just head back to the top. Not when we're
+    // answering a popstate, though: following the skip link's `#main` fires
+    // one too, and scrolling to the top would undo the jump it just made. An
+    // article only counts as the same page when it's the same article.
+    const target = inFlight ? pending.current : { page: pageNow.current, article: articleNow.current };
+    if (newPage === target.page && (!newArticle || newArticle.id === target.article?.id)) {
+      if (!inFlight && historyMode !== 'none') window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     // Null every ref as it's cancelled. The early returns below (reverse-fade,
@@ -304,6 +309,10 @@ export default function App() {
         refreshTimer.current = null;
       }, TRANSITION_MS + 150);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Usually a no-op: the fade being cancelled hadn't touched the URL. But
+      // if it was started by Back, the browser had already moved the address,
+      // and staying put has to put it back.
+      writeHistory(newPage, null, historyMode);
       return;
     }
     // Promote the wrapper to its own layer for the whole out→in sequence so the
@@ -379,10 +388,8 @@ export default function App() {
             session. Reloading rebuilds the module registry — and fetches the
             current deploy, which is usually what fixed it.
 
-            The disguised case: a chunk from a superseded deploy 404s, that URL
-            matches the SPA rewrite in vercel.json, and the browser gets
-            index.html back as a module — so the import fails on MIME type
-            rather than on a missing file. Same recovery either way. */}
+            The usual cause is a chunk from a superseded deploy: its hashed
+            filename is gone, so the import 404s until the page reloads. */}
         <ErrorBoundary
           key={`${page}:${article?.id ?? ''}`}
           onGoHome={() => window.location.assign(pathForRoute('home'))}

@@ -55,8 +55,11 @@ export function HomePage({ nav, openArticle, openLightbox }) {
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
-  // Sold-out items grey out on the specials strip; fail silent if the check fails
+  // Sold-out items grey out on the specials strip; fail silent if the check
+  // fails. Skipped when the strip shows upcoming specials: those can't be sold
+  // out, so asking would cost every visitor a request with nothing to use it.
   useEffect(() => {
+    if (SHOW_UPCOMING) return undefined;
     let cancelled = false;
     api('/api/store')
       .then((d) => { if (!cancelled) setUnavailable(soldOutNames(d)); })

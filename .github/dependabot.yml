@@ -131,8 +131,6 @@ updates:
       # service night.
       - dependency-name: jsdom
         update-types: ["version-update:semver-major"]
-    labels:
-      - dependencies
 
   # ----------------------------------------------------- github actions ----
   # Keeps the `uses:` pins in .github/workflows current (actions/checkout,
@@ -160,5 +158,3 @@ updates:
       actions:
         applies-to: version-updates
         patterns: ["*"]
-    labels:
-      - dependencies

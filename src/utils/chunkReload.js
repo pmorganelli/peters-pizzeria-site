@@ -3,9 +3,8 @@
 //
 // A chunk fails for one reason far more often than any other: a deploy landed
 // while this tab was open, so the hashed filename this build asks for is gone
-// from the CDN. That 404 matches the SPA rewrite in vercel.json and comes back
-// as index.html, so the import rejects on MIME type rather than on a missing
-// file. Either way React.lazy caches the rejection and re-throws it on every
+// from the CDN and the import 404s (/assets/ is excluded from the SPA rewrite in
+// vercel.json, so it isn't answered with index.html). React.lazy caches the rejection and re-throws it on every
 // later render, so the route stays broken for the rest of the session — a
 // visitor tapping an ordinary nav link gets the crash page with no way back to
 // that route. Reloading fetches the current deploy, which is what actually

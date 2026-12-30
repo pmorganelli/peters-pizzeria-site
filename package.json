@@ -56,13 +56,13 @@
     "minimatch@>=10.0.0 <10.2.3": "10.2.5",
     "smol-toml@<1.6.1": "1.6.1",
     "tar@<=7.5.21": "7.5.22",
-    "undici@<=6.27.0": "6.28.0",
+    "undici@<=6.29.0": "6.29.2",
     "@vercel/node": {
-      "undici": "6.28.0",
+      "undici": "6.29.2",
       "path-to-regexp": "6.3.0"
     },
     "@vercel/fun": {
-      "undici": "6.28.0",
+      "undici": "6.29.2",
       "path-to-regexp": "8.4.2",
       "tar": "7.5.22",
       "@tootallnate/once": "2.0.1"
@@ -80,11 +80,14 @@
       "path-to-regexp": "8.4.2"
     },
     "@vercel/sandbox": {
-      "undici": "7.29.0"
+      "undici": "7.30.5"
     },
     "vercel": {
-      "undici": "6.28.0",
+      "undici": "6.29.2",
       "smol-toml": "1.6.1"
+    },
+    "@vercel/cli-config": {
+      "zod": "4.6.6"
     }
   }
 }

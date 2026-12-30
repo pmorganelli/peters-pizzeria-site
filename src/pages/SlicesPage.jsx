@@ -52,6 +52,7 @@ function SliceComposer({ name, setName, onPosted, onClose }) {
       const posterName = anon ? '' : name.trim();
       const { slice } = await api('/api/slices', {
         method: 'POST',
+        timeoutMs: 90_000, // ~1 MB of photo over a phone's uplink
         body: {
           name: posterName,
           caption: caption.trim(),
@@ -209,6 +210,9 @@ function SliceComposer({ name, setName, onPosted, onClose }) {
 export function SlicesPage({ nav, openLightbox, isAdmin }) {
   const [slices, setSlices] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Only ever about the *first* load. Without it a failed fetch fell through
+  // to "No slices on the wall yet", which isn't true — we just couldn't ask.
+  const [loadFailed, setLoadFailed] = useState(false);
   // Read once, in the initializer, because the mount effect clears the handoff
   // key straight afterwards — a later read would always come back empty.
   const [handoff] = useState(readHandoff);
@@ -253,8 +257,11 @@ export function SlicesPage({ nav, openLightbox, isAdmin }) {
       const { slices: list } = await api('/api/slices');
       if (epoch.current !== snapshot) return; // a post superseded this poll
       setSlices(list);
+      setLoadFailed(false);
     } catch {
-      // A failed poll just leaves the current wall up — no error UI for it.
+      // A failed poll just leaves the current wall up; this only shows when
+      // there is no wall to leave up.
+      setLoadFailed(true);
     } finally {
       if (epoch.current === snapshot) setLoading(false);
     }
@@ -388,7 +395,9 @@ export function SlicesPage({ nav, openLightbox, isAdmin }) {
       {wallError && <div className="order-error slices-wall-error" role="alert">{wallError}</div>}
 
       {loading ? null : slices.length === 0 ? (
-        <div className="slices-empty">No slices on the wall yet. Be the first.</div>
+        <div className="slices-empty">
+          {loadFailed ? 'We couldn’t load the wall just now — still trying.' : 'No slices on the wall yet. Be the first.'}
+        </div>
       ) : (
         <div className="slices-grid">
           {slices.map((s, i) => (

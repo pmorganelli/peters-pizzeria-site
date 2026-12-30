@@ -102,6 +102,16 @@ describe('clampCartQty', () => {
   it('drops an item with an empty unit array rather than keeping a stray key', () => {
     expect(clampCartQty({ [CAPPED.name]: [] })).toEqual({});
   });
+
+  // Items are commented out of menu.js week to week, and a saved cart outlives
+  // the deploy that did it. The server refuses a name it doesn't know.
+  it('drops slices and add-ons the menu no longer sells', () => {
+    const [addon] = MENU_DATA[1].items;
+    expect(clampCartQty({
+      'Off The Menu': [[]],
+      [UNCAPPED.name]: [[addon.name, '+ Off The Menu'], []],
+    })).toEqual({ [UNCAPPED.name]: [[addon.name], []] });
+  });
 });
 
 describe('groupOrderLines', () => {
