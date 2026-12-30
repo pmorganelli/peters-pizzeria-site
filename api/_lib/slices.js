@@ -1,5 +1,5 @@
 import { hasRedisEnv } from './util.js';
-import { redisClient } from './redis.js';
+import { mgetAll, redisClient } from './redis.js';
 
 // Community wall posts ("Post your slice"). Same storage story as store.js:
 // Upstash Redis in production, a per-process Map when no Redis env vars are
@@ -71,10 +71,7 @@ export async function listSlices({ includeExpired = false, now = Date.now(), lim
   // polled feeds bound both the Redis range and subsequent mget work.
   const ids = await redis.lrange(INDEX_KEY, 0, limit === undefined ? -1 : limit - 1);
   if (!ids.length) return [];
-  const rows = [];
-  for (let start = 0; start < ids.length; start += 100) {
-    rows.push(...await redis.mget(...ids.slice(start, start + 100).map((id) => `pp:slice:${id}`)));
-  }
+  const rows = await mgetAll(ids.map((id) => `pp:slice:${id}`));
   return rows.filter((slice) => slice && (includeExpired || !isExpired(slice, now)));
 }
 

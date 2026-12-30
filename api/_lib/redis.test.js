@@ -26,4 +26,18 @@ describe('shared Redis client', () => {
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('reads a long list of keys in one request and keeps their order', async () => {
+    const fetchSpy = vi.fn(async (url, init) => {
+      const body = JSON.parse(init.body);
+      const answer = ([, ...keys]) => ({ result: keys });
+      return new Response(JSON.stringify(Array.isArray(body[0]) ? body.map(answer) : answer(body)), { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    const { mgetAll } = await import('./redis.js');
+    const keys = Array.from({ length: 250 }, (_, i) => `k${i}`);
+
+    expect(await mgetAll(keys)).toEqual(keys);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
 });

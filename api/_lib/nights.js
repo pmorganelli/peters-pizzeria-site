@@ -1,5 +1,5 @@
 import { hasRedisEnv } from './util.js';
-import { redisClient } from './redis.js';
+import { mgetAll, redisClient } from './redis.js';
 
 // Past-night revenue archives, written once by the admin's "Close for the
 // night" action (api/nights.js). Unlike orders (3-day TTL) and slices (90-day
@@ -18,10 +18,7 @@ export async function listNights() {
   const redis = redisClient();
   const ids = await redis.lrange(INDEX_KEY, 0, -1);
   if (!ids.length) return [];
-  const rows = [];
-  for (let start = 0; start < ids.length; start += 100) {
-    rows.push(...await redis.mget(...ids.slice(start, start + 100).map((id) => `pp:night:${id}`)));
-  }
+  const rows = await mgetAll(ids.map((id) => `pp:night:${id}`));
   return rows.filter(Boolean);
 }
 

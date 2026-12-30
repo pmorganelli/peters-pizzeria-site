@@ -14,3 +14,16 @@ export function redisClient() {
   });
   return client;
 }
+
+// MGET for any number of keys, in key order. Split into batches so no single
+// command blocks Redis for long, but issued together: auto-pipelining sends
+// them as one request, where awaiting each in turn paid a round trip per 100.
+const MGET_BATCH = 100;
+
+export async function mgetAll(keys) {
+  const batches = [];
+  for (let start = 0; start < keys.length; start += MGET_BATCH) {
+    batches.push(redisClient().mget(...keys.slice(start, start + MGET_BATCH)));
+  }
+  return (await Promise.all(batches)).flat();
+}

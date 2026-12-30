@@ -265,19 +265,20 @@ the parts worth knowing before touching a dependency PR:
   `@vitejs/plugin-react`. Both are uninstallable if they move apart — `npm ci`
   fails with `ERESOLVE` before a single test runs, which is exactly what
   happened the first time Dependabot split them.
-- **`package.json`'s `overrides` block is invisible to Dependabot.** It pins
-  transitives up out of known-vulnerable ranges and is maintained by hand. After
-  a major on anything owning pinned transitives (`vercel`, the `@vercel/*`
-  builders), check `npm ls <package>` — an override pinning *below* what the new
-  release ships would silently hold it back.
+- **`package.json`'s `overrides` block is invisible to Dependabot.** It holds one
+  pin, `zod` under `@vercel/cli-config` (a dependency of `@vercel/blob` 2.x). Drop
+  it when Blob moves to a release that ships a patched `zod`; left behind, it
+  could hold a newer one back.
+- **The `vercel` CLI is deliberately not a devDependency.** Nothing here imports
+  it (`dev:api` runs the handlers itself), and it accounted for most of the
+  repo's security alerts plus some twenty hand-kept overrides. Use a global install or
+  `npx vercel`.
 - **`tailwindcss` majors are ignored.** v4 moves the PostCSS plugin to its own
   package and turns the `@tailwind` directives in `index.css` into an `@import`
   — a migration Dependabot can't perform, and the PR failed the build and would
   have reopened every Monday. Drop the two `ignore` lines when someone wants to
   do it. **`eslint` majors are ignored** for the peer-range reason in Static
-  analysis — a solo `eslint@10` PR fails `npm ci` before a test runs. `vercel`
-  major/minor is ignored too, for noise: it's the local dev-API
-  shim and releases several times a week. Patches still come through.
+  analysis — a solo `eslint@10` PR fails `npm ci` before a test runs.
 - Version updates come from that file; **security updates are a separate repo
   toggle** (Settings → Code security), and the `security` group is inert until
   it's on.
